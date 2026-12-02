@@ -261,10 +261,12 @@ public final class ConformanceServer implements AutoCloseable {
             }
         });
 
-        srv.addFunction("upload.stats", (ctx, args) -> MapValue.builder()
-                .put("sum", state.sum.get())
-                .put("count", state.count.get())
-                .build());
+        // The count is read first: a value is added to the sum before it is
+        // counted, so a count that is complete comes with a sum that is.
+        srv.addFunction("upload.stats", (ctx, args) -> {
+            final long count = state.count.get();
+            return MapValue.builder().put("sum", state.sum.get()).put("count", count).build();
+        });
 
         srv.addFunction("upload.reset", (ctx, args) -> {
             state.sum.set(0);

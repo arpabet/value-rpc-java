@@ -6,9 +6,9 @@
 wire protocol of the Go implementation, which is the reference: the same
 envelopes, byte for byte, and the same conversation.
 
-The first release, 0.1.0, is the client. The server and its WebSocket
-listener are written and not released yet: they are what this repository
-builds now, as 0.2.0-SNAPSHOT. What else is to come is in
+The first release, 0.1.0, was the client. 0.2.0 has the server as well,
+requests in both directions, WebSocket to listen on and to dial, and TLS.
+What else is to come is in
 [MIGRATION_PLAN.md](MIGRATION_PLAN.md), with the decisions and the wire
 contract; [CHANGELOG.md](CHANGELOG.md) has what each release brought.
 
@@ -18,9 +18,9 @@ On Maven Central, in one version:
 
 ```kotlin
 dependencies {
-    implementation("com.arpabet:value-rpc:0.1.0")              // the client: Android 8.0 (API 26) and up, JVM 17 and up
-    implementation("com.arpabet:value-rpc-resilience:0.1.0")   // retry, circuit breaker and the other policies
-    implementation("com.arpabet:value-rpc-quic:0.1.0")         // the QUIC transport: a JVM on Linux, macOS or Windows
+    implementation("com.arpabet:value-rpc:0.2.0")              // the client and the server: Android 8.0 (API 26) and up, JVM 17 and up
+    implementation("com.arpabet:value-rpc-resilience:0.2.0")   // retry, circuit breaker and the other policies
+    implementation("com.arpabet:value-rpc-quic:0.2.0")         // the QUIC transport: a JVM on Linux, macOS or Windows
 }
 ```
 
@@ -30,8 +30,9 @@ Android 8.0 (API 26), which the build checks. `value-rpc-quic` brings Netty's
 QUIC codec, which is native code, for a JVM and not for Android.
 
 It speaks the protocol of value-rpc v1.7, and every release is tested against
-the Go implementation: 0.1.0 against v1.7.2, the Java client with the Go
-server over TCP, TLS and QUIC, and the Go client with the Java QUIC listener.
+the Go implementation, v1.7.2 so far: the Java client with the Go server and
+the Go client with the Java server, each asked back by the server it called,
+over TCP, TLS, WebSocket and QUIC.
 
 ## What is there
 
@@ -43,11 +44,11 @@ server over TCP, TLS and QUIC, and the Go client with the Java QUIC listener.
 | Client: the three kinds of stream, with credit-based flow control | done; checked against the Go server |
 | Resilience: retry, circuit breaker, timeout, fallback, bulkhead, rate limit (`value-rpc-resilience`) | done; the tests of the Go module, and checked against the Go server |
 | QUIC transport: a dialer for a client, a listener for a server (`value-rpc-quic`) | done; checked against the Go server and the Go client. For a JVM, not for Android |
-| Server: calls and the three kinds of stream with their flow control, deadlines, cancellation, metadata, an authenticator and a connect-authorizer, sessions that a client resumes, limits, closing that writes what is queued | done, not released; checked against the Go client and against the JS client (`@arpabet/vrpc`) |
-| WebSocket listener, for browsers: both codecs by subprotocol, origins, ping, the close (in the core, on plain sockets) | done, not released; checked against the WebSocket clients of the JDK, of Go and of Node |
-| [Both directions](#both-directions): a server asks its clients, and a client serves what it is asked, by every pattern | done, not released; checked in every pairing with the Go implementation, and against the JS client, whose conformance suite passes whole (19 scenarios in each codec) |
-| WebSocket client (`ws://`), in the core, on plain sockets: runs on Android | done, not released; checked against the WebSocket servers of this library and of Go |
-| [TLS](#tls): `tls://` and `wss://`, to dial and to listen on, with the certificate checked against the host, and certificates of clients | done, not released; checked against the TLS and the WebSocket servers of Go, and with the Go client |
+| Server: calls and the three kinds of stream with their flow control, deadlines, cancellation, metadata, an authenticator and a connect-authorizer, sessions that a client resumes, limits, closing that writes what is queued | done, since 0.2.0; checked against the Go client and against the JS client (`@arpabet/vrpc`) |
+| WebSocket listener, for browsers: both codecs by subprotocol, origins, ping, the close (in the core, on plain sockets) | done, since 0.2.0; checked against the WebSocket clients of the JDK, of Go and of Node |
+| [Both directions](#both-directions): a server asks its clients, and a client serves what it is asked, by every pattern | done, since 0.2.0; checked in every pairing with the Go implementation, and against the JS client, whose conformance suite passes whole (19 scenarios in each codec) |
+| WebSocket client (`ws://`), in the core, on plain sockets: runs on Android | done, since 0.2.0; checked against the WebSocket servers of this library and of Go |
+| [TLS](#tls): `tls://` and `wss://`, to dial and to listen on, with the certificate checked against the host, and certificates of clients | done, since 0.2.0; checked against the TLS and the WebSocket servers of Go, and with the Go client |
 | Client: replay of calls after a reconnect | not yet |
 | A WebSocket listener on Netty, for many connections; `unix://` | not yet |
 

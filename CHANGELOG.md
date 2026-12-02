@@ -7,11 +7,37 @@ in one version.
 
 ## Unreleased
 
-The server, ahead of its place in the plan, and what makes a connection of it
-complete: a WebSocket listener, so that a browser reaches a Java server (the
-client there is `@arpabet/vrpc`, value-rpc-js); requests in both directions,
-so that a server asks its clients; a WebSocket client; and TLS under both.
-The version between releases is 0.2.0-SNAPSHOT.
+The version between releases is 0.3.0-SNAPSHOT.
+
+### Fixed
+
+- **A stream to a server or a client that its sender ended could be answered
+  with a cancel.** The handler of such a stream was let see its end a moment
+  before the stream was marked as over; one that returned in that moment
+  found a stream it took for unfinished, and told the peer to stop sending
+  on the stream the peer had just ended. No peer acts on a cancel for a
+  request that is over, so nothing was lost; it was one message too many,
+  and it is what failed the build on GitHub, where a Linux machine takes
+  that turn nearly every time. The stream is now over before its handler
+  sees the end.
+- The conformance servers, the Go one and its Java twin, read the count of
+  what was uploaded before the sum: a count that is complete then comes with
+  a sum that is. Read the other way round, a busy machine could give the full
+  count with a sum a few values short, which failed a test of a long stream
+  once.
+- Two tests held to what only a fast machine does: one took the deadline of
+  the server to wake a handler before the client, whose time began earlier,
+  gave the call up; and the WebSocket client of the JDK, which the tests use
+  as a second opinion, kept what arrived from being handed over while a send
+  of its own was held up. Both pass now with every core of the machine kept
+  busy.
+
+## v0.2.0 — 2026-11-26
+
+The server, and what makes a connection of it complete: a WebSocket listener,
+so that a browser reaches a Java server (the client there is `@arpabet/vrpc`,
+value-rpc-js); requests in both directions, so that a server asks its
+clients; a WebSocket client; and TLS under both.
 
 ### Added
 

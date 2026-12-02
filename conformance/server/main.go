@@ -418,10 +418,13 @@ func register(srv valueserver.Server, state *shared) {
 		return nil
 	})
 
+	// The count is read first: a value is added to the sum before it is
+	// counted, so a count that is complete comes with a sum that is.
 	srv.AddFunction("upload.stats", any, any, func(ctx context.Context, args value.Value) (value.Value, error) {
+		count := state.count.Load()
 		return value.ImmutableMapOf(map[string]value.Value{
 			"sum":   value.Long(state.sum.Load()),
-			"count": value.Long(state.count.Load()),
+			"count": value.Long(count),
 		}), nil
 	})
 

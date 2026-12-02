@@ -95,6 +95,13 @@ final class JdkWebSocketDialer implements Dialer {
         volatile int closeCode;
 
         private final ByteArrayOutputStream partial = new ByteArrayOutputStream();
+        /**
+         * Held by the one that sends: one send at a time is all the client of
+         * the JDK takes. A lock of its own, and not {@code partial}, whose
+         * methods lock it: a send that a peer holds up must not keep what
+         * arrives, the close of the peer above all, from being handed over.
+         */
+        private final Object sending = new Object();
         /** What arrived before anyone was there to take it, and whether the end has. Under the monitor. */
         private final ArrayDeque<MapValue> early = new ArrayDeque<MapValue>();
         private Receiver receiver;
@@ -212,8 +219,7 @@ final class JdkWebSocketDialer implements Dialer {
         public void write(List<MapValue> batch) throws IOException {
             final WebSocket socket = ws;
             try {
-                // One send at a time is all the client of the JDK takes.
-                synchronized (partial) {
+                synchronized (sending) {
                     for (MapValue m : batch) {
                         final byte[] bytes = codec.encode(m);
                         if (codec.textFrames()) {

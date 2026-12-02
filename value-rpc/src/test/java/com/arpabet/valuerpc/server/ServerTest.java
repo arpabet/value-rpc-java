@@ -217,13 +217,25 @@ class ServerTest {
 
                 final VrpcException e = failure(() -> client.callFunction("watch", null, CallOptions.timeoutMillis(150)));
                 assertEquals(Code.DEADLINE_EXCEEDED, e.code());
+                // The handler is woken when the time is up: by its own deadline, or a moment before it by the
+                // client, whose time began when it asked and which gives the call up when that has passed.
+                final String woken = seen.poll(5, TimeUnit.SECONDS);
+                assertNotNull(woken, "the handler is woken when its time is up");
+                assertTrue(woken.startsWith("interrupted cancelled=true left="), woken);
+                final long remaining = Long.parseLong(woken.substring(woken.lastIndexOf('=') + 1));
+                assertTrue(remaining >= 0 && remaining < 150, "what was left of 150 ms when the handler was woken: " + remaining);
+            }
+            // What the server itself does, for a client that waits longer than it said and gives nothing up:
+            // the handler is woken by its deadline, with nothing left, and the client is told.
+            try (Raw raw = rawOf(server, wire).shake()) {
+                raw.send(D.request(MessageType.FUNCTION_REQUEST, 1, "watch", Value.ofNull(), 100, null));
                 assertEquals("interrupted cancelled=true left=0", seen.poll(5, TimeUnit.SECONDS),
                         "the handler is woken when its time is up");
-            }
-            // What the server itself answers, to a client that waits longer than it said.
-            try (Raw raw = rawOf(server, wire).shake()) {
-                raw.send(D.request(MessageType.FUNCTION_REQUEST, 1, "slow", Value.ofNull(), 100, null));
-                final MapValue answer = raw.next(MessageType.ERROR_RESPONSE, 1);
+                MapValue answer = raw.next(MessageType.ERROR_RESPONSE, 1);
+                assertEquals(Code.DEADLINE_EXCEEDED, D.errorOf(answer).code());
+                assertEquals("function watch: context deadline exceeded", D.errorOf(answer).detail());
+                raw.send(D.request(MessageType.FUNCTION_REQUEST, 2, "slow", Value.ofNull(), 100, null));
+                answer = raw.next(MessageType.ERROR_RESPONSE, 2);
                 assertEquals(Code.DEADLINE_EXCEEDED, D.errorOf(answer).code());
                 assertEquals("function slow: context deadline exceeded", D.errorOf(answer).detail());
             }

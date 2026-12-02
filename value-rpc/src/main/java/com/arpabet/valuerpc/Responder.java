@@ -544,13 +544,17 @@ public final class Responder {
                     if (last != null && in.offer(last)) {
                         metrics.streamValue(name);
                     }
-                    in.end();
                     if (kind == MessageType.PUT_STREAM_REQUEST) {
                         // The stream is over for the peer. The handler takes
                         // what has arrived at its own pace, and is not
-                        // disturbed.
+                        // disturbed. It is retired before the handler is let
+                        // see the end: a handler that returns on seeing it
+                        // would otherwise find a stream that is not over yet,
+                        // and tell the peer to stop sending on one it has
+                        // just ended.
                         retire(Code.OK);
                     }
+                    in.end();
                     // A chat goes on: the peer ending what it sends ends nothing else.
                     break;
                 }

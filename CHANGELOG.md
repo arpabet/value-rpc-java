@@ -9,6 +9,11 @@ in one version.
 
 The version between releases is 0.3.0-SNAPSHOT.
 
+## v0.2.1 — 2026-12-02
+
+What the build on GitHub showed after 0.2.0: one message too many, and tests
+that held to what only a fast machine does. The API is that of 0.2.0.
+
 ### Fixed
 
 - **A stream to a server or a client that its sender ended could be answered

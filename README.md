@@ -18,9 +18,9 @@ On Maven Central, in one version:
 
 ```kotlin
 dependencies {
-    implementation("com.arpabet:value-rpc:0.2.0")              // the client and the server: Android 8.0 (API 26) and up, JVM 17 and up
-    implementation("com.arpabet:value-rpc-resilience:0.2.0")   // retry, circuit breaker and the other policies
-    implementation("com.arpabet:value-rpc-quic:0.2.0")         // the QUIC transport: a JVM on Linux, macOS or Windows
+    implementation("com.arpabet:value-rpc:0.2.1")              // the client and the server: Android 8.0 (API 26) and up, JVM 17 and up
+    implementation("com.arpabet:value-rpc-resilience:0.2.1")   // retry, circuit breaker and the other policies
+    implementation("com.arpabet:value-rpc-quic:0.2.1")         // the QUIC transport: a JVM on Linux, macOS or Windows
 }
 ```
 

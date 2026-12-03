@@ -16,10 +16,10 @@ request.
 
 ## Progress
 
-Committed and released: 0.1.0, the client (`a0d2689`), and 0.2.0 on 2026-11-26 (`110aa9b`): the server with its
+Committed and released: 0.1.0, the client (`a0d2689`); 0.2.0 on 2026-11-26 (`110aa9b`): the server with its
 WebSocket listener, both directions (phases 4 and 8), the WebSocket client (phase 5) and TLS (the rest of phase 2
-and `wss://`). In the working tree, for review: what the build on GitHub showed after that release (the changelog,
-under Unreleased): a cancel too many for a stream that its sender ended, and tests that held to what only a fast
+and `wss://`); and 0.2.1 on 2026-12-02 (`29f86f6`): what the build on GitHub showed after 0.2.0 (the changelog,
+under v0.2.1), a cancel too many for a stream that its sender ended, and tests that held to what only a fast
 machine does.
 
 | Phase | State | What is there |
